@@ -10,7 +10,7 @@ st.set_page_config(
 )
 
 # Membaca dataset
-df = pd.read_csv("/content/student-mat.csv", sep=";")
+df = pd.read_csv("student-mat.csv", sep=";")
 
 # Judul aplikasi
 st.title("🎓 Student Performance Dashboard")
