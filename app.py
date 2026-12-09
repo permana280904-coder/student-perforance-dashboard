@@ -2,6 +2,27 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
+st.markdown("""
+<style>
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4 {
+    color: #172B4D !important;
+}
+
+[data-testid="stMain"] p,
+[data-testid="stMain"] label,
+[data-testid="stMain"] .stMarkdown {
+    color: #334155 !important;
+}
+
+[data-testid="stMain"] {
+    background-color: #F5F7FB;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # Konfigurasi halaman
 st.set_page_config(
     page_title="Student Performance Dashboard",
