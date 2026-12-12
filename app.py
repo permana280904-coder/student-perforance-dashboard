@@ -3,79 +3,99 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# =====================================
-# KONFIGURASI HALAMAN
-# =====================================
+# ==================================
+# KONFIGURASI
+# ==================================
 st.set_page_config(
-    page_title="Student Performance Dashboard",
-    page_icon="🎓",
+    page_title="Sistem Informasi Akademik",
+    page_icon="🏫",
     layout="wide"
 )
 
-# =====================================
-# DESAIN CSS
-# =====================================
+# ==================================
+# CSS DESIGN
+# ==================================
 st.markdown("""
 <style>
 .stApp {
-    background-color: #F4F7FB;
+    background: #F3F6FC;
 }
 
 [data-testid="stSidebar"] {
-    background-color: #14213D;
+    background: #142D4E;
 }
 
 [data-testid="stSidebar"] * {
     color: white !important;
 }
 
-h1, h2, h3, h4 {
-    color: #172B4D !important;
-    opacity: 1 !important;
+h1, h2, h3 {
+    color: #183153 !important;
 }
 
-p, label, li {
-    color: #334155 !important;
-    opacity: 1 !important;
+p, label {
+    color: #52657D !important;
 }
 
-.stMarkdown {
-    color: #334155 !important;
+.header-box {
+    background: #FFFFFF;
+    padding: 22px 28px;
+    border-radius: 14px;
+    border-left: 6px solid #3478C8;
+    margin-bottom: 20px;
 }
 
-.metric-card {
-    background-color: white;
-    padding: 22px;
-    border-radius: 12px;
-    border-left: 5px solid #2563EB;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-    min-height: 110px;
+.header-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: #183153;
 }
 
-.metric-label {
-    color: #64748B !important;
+.header-subtitle {
+    color: #64748B;
     font-size: 14px;
+    margin-top: 5px;
 }
 
-.metric-value {
-    color: #172B4D !important;
-    font-size: 28px;
-    font-weight: bold;
+.stat-card {
+    background: #FFFFFF;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    min-height: 115px;
 }
 
-.section-title {
-    color: #172B4D !important;
-    font-size: 21px;
-    font-weight: bold;
+.stat-title {
+    font-size: 14px;
+    color: #64748B;
+}
+
+.stat-value {
+    font-size: 29px;
+    font-weight: 800;
+    color: #183153;
+    margin-top: 9px;
+}
+
+.info-card {
+    background: #FFFFFF;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #E2E8F0;
+}
+
+div[data-testid="stDataFrame"] {
+    border-radius: 10px;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# =====================================
-# MEMBACA DATASET
-# =====================================
+# ==================================
+# MEMBACA DATA
+# ==================================
 @st.cache_data
 def load_data():
     return pd.read_csv("student-mat.csv", sep=";")
@@ -83,132 +103,180 @@ def load_data():
 try:
     df = load_data()
 except Exception as e:
-    st.error(f"Gagal membaca dataset: {e}")
+    st.error(f"Dataset gagal dibaca: {e}")
     st.stop()
 
-# =====================================
+
+# ==================================
 # SIDEBAR
-# =====================================
-st.sidebar.title("🎓 STUDENT DATA")
-st.sidebar.caption("Performance Dashboard")
+# ==================================
+st.sidebar.markdown("# 🏫 SMA DIGITAL")
+st.sidebar.caption("Sistem Informasi Akademik")
 st.sidebar.markdown("---")
 
 menu = st.sidebar.radio(
-    "MENU NAVIGASI",
+    "NAVIGASI",
     [
-        "Beranda",
+        "Dashboard",
         "Data Siswa",
-        "Statistik",
+        "Statistik Akademik",
         "Visualisasi"
     ]
 )
 
 st.sidebar.markdown("---")
-st.sidebar.caption("Student Performance Dashboard")
-st.sidebar.caption("Developed with Python")
+st.sidebar.caption("Student Performance Dataset")
+st.sidebar.caption("Academic Dashboard 2026")
 
 
-# =====================================
-# HEADER
-# =====================================
-st.markdown(
-    "<h1>🎓 Student Performance Dashboard</h1>",
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    "Dashboard untuk mengeksplorasi dan menganalisis "
-    "data performa akademik siswa."
-)
-
-st.markdown("---")
-
-
-# =====================================
-# BERANDA
-# =====================================
-if menu == "Beranda":
-
-    st.header("Ringkasan Data Siswa")
-
-    st.write(
-        "Berikut merupakan gambaran umum dataset "
-        "performa akademik siswa."
+# ==================================
+# FILTER DATA SEKOLAH
+# ==================================
+if "school" in df.columns:
+    daftar_sekolah = ["Semua Sekolah"] + sorted(
+        df["school"].dropna().unique().tolist()
     )
 
-    total_siswa = len(df)
-    total_atribut = len(df.columns)
-    rata_rata = df["G3"].mean()
-    nilai_tertinggi = df["G3"].max()
+    pilihan_sekolah = st.sidebar.selectbox(
+        "Pilih Sekolah",
+        daftar_sekolah
+    )
 
-    col1, col2, col3, col4 = st.columns(4)
+    if pilihan_sekolah != "Semua Sekolah":
+        data = df[df["school"] == pilihan_sekolah].copy()
+    else:
+        data = df.copy()
+else:
+    data = df.copy()
 
-    metrics = [
-        (col1, "👨‍🎓 Jumlah Siswa", total_siswa),
-        (col2, "📋 Jumlah Atribut", total_atribut),
-        (col3, "📊 Rata-rata Nilai", f"{rata_rata:.2f}"),
-        (col4, "🏆 Nilai Tertinggi", nilai_tertinggi)
+
+# ==================================
+# HEADER
+# ==================================
+st.markdown("""
+<div class="header-box">
+    <div class="header-title">
+        🏫 Sistem Informasi Akademik
+    </div>
+    <div class="header-subtitle">
+        Dashboard monitoring dan analisis performa akademik siswa
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ==================================
+# DASHBOARD
+# ==================================
+if menu == "Dashboard":
+
+    st.subheader("Ringkasan Akademik")
+
+    jumlah_siswa = len(data)
+    rata_nilai = data["G3"].mean()
+    nilai_tertinggi = data["G3"].max()
+
+    # Batas nilai 10 digunakan sebagai asumsi
+    # untuk menghitung siswa dengan nilai tuntas.
+    siswa_tuntas = int((data["G3"] >= 10).sum())
+
+    persentase_tuntas = (
+        siswa_tuntas / jumlah_siswa * 100
+        if jumlah_siswa > 0 else 0
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    statistik = [
+        (c1, "👨‍🎓 Total Siswa", jumlah_siswa),
+        (c2, "📊 Rata-rata Nilai", f"{rata_nilai:.2f}"),
+        (c3, "🏆 Nilai Tertinggi", nilai_tertinggi),
+        (c4, "✅ Siswa Tuntas", siswa_tuntas)
     ]
 
-    for col, label, value in metrics:
+    for col, judul, angka in statistik:
         with col:
             st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">{label}</div>
-                <div class="metric-value">{value}</div>
+            <div class="stat-card">
+                <div class="stat-title">{judul}</div>
+                <div class="stat-value">{angka}</div>
             </div>
             """, unsafe_allow_html=True)
 
-    st.markdown("")
+    st.write("")
 
-    st.subheader("Informasi Dataset")
+    kiri, kanan = st.columns([1.5, 1])
 
-    info1, info2 = st.columns(2)
+    with kiri:
+        st.markdown("### Perkembangan Nilai Akademik")
 
-    with info1:
-        st.info("""
-        **Student Performance Dataset**
+        nilai = data[["G1", "G2", "G3"]].mean()
 
-        Dataset berisi informasi siswa, kondisi keluarga,
-        aktivitas belajar, serta nilai akademik.
-        """)
+        fig, ax = plt.subplots(figsize=(8, 4))
+        ax.plot(
+            ["G1", "G2", "G3"],
+            nilai.values,
+            marker="o",
+            linewidth=3
+        )
+        ax.set_ylim(0, 20)
+        ax.set_ylabel("Rata-rata Nilai")
+        ax.set_xlabel("Periode Penilaian")
+        ax.grid(alpha=0.2)
 
-    with info2:
-        st.success("""
-        **Sumber Dataset**
+        st.pyplot(fig)
+        plt.close(fig)
 
-        UCI Machine Learning Repository
+    with kanan:
+        st.markdown("### Status Ketuntasan")
 
-        File: student-mat.csv
-        """)
+        belum_tuntas = jumlah_siswa - siswa_tuntas
 
-    st.subheader("Preview Data")
-    st.dataframe(df.head(5), use_container_width=True)
+        fig, ax = plt.subplots(figsize=(5, 4))
+        ax.pie(
+            [siswa_tuntas, belum_tuntas],
+            labels=["Tuntas", "Belum Tuntas"],
+            autopct="%1.1f%%",
+            startangle=90
+        )
+        ax.axis("equal")
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+        st.caption(
+            f"Persentase siswa tuntas: {persentase_tuntas:.1f}%"
+        )
+
+    st.markdown("### Data Siswa Terbaru")
+    st.dataframe(
+        data.head(10),
+        use_container_width=True
+    )
 
 
-# =====================================
+# ==================================
 # DATA SISWA
-# =====================================
+# ==================================
 elif menu == "Data Siswa":
 
-    st.header("Data Siswa")
+    st.subheader("Data Siswa")
 
     st.write(
-        "Halaman ini menampilkan data siswa "
-        "yang terdapat dalam dataset."
+        "Pencarian dan pengelolaan tampilan data siswa."
     )
 
     kolom = st.selectbox(
-        "Pilih atribut pencarian",
-        ["Semua Kolom"] + list(df.columns)
+        "Cari berdasarkan atribut",
+        ["Semua Kolom"] + list(data.columns)
     )
 
     keyword = st.text_input(
-        "Cari data siswa",
-        placeholder="Masukkan kata kunci..."
+        "Masukkan kata kunci",
+        placeholder="Cari data..."
     )
 
-    hasil = df.copy()
+    hasil = data.copy()
 
     if keyword:
         if kolom == "Semua Kolom":
@@ -221,7 +289,6 @@ elif menu == "Data Siswa":
             ).any(axis=1)
 
             hasil = hasil[mask]
-
         else:
             hasil = hasil[
                 hasil[kolom].astype(str).str.contains(
@@ -231,7 +298,7 @@ elif menu == "Data Siswa":
                 )
             ]
 
-    st.caption(f"Jumlah data ditemukan: {len(hasil)} siswa")
+    st.caption(f"Total data ditemukan: {len(hasil)} siswa")
 
     st.dataframe(
         hasil,
@@ -245,96 +312,92 @@ elif menu == "Data Siswa":
     ).encode("utf-8")
 
     st.download_button(
-        label="⬇️ Download Data CSV",
+        "⬇️ Download Data Siswa",
         data=csv,
         file_name="data_siswa.csv",
         mime="text/csv"
     )
 
 
-# =====================================
-# STATISTIK
-# =====================================
-elif menu == "Statistik":
+# ==================================
+# STATISTIK AKADEMIK
+# ==================================
+elif menu == "Statistik Akademik":
 
-    st.header("Statistik Data")
+    st.subheader("Statistik Akademik")
 
-    st.write(
-        "Ringkasan statistik dari data performa siswa."
-    )
-
-    st.subheader("Deskripsi Statistik")
+    st.markdown("### Ringkasan Nilai")
 
     st.dataframe(
-        df.describe(),
+        data[["G1", "G2", "G3"]].describe(),
         use_container_width=True
     )
 
-    st.subheader("Pemeriksaan Missing Values")
+    st.markdown("### Informasi Dataset")
 
-    missing = df.isnull().sum().reset_index()
+    kiri, kanan = st.columns(2)
 
-    missing.columns = [
-        "Atribut",
-        "Jumlah Missing Values"
-    ]
+    with kiri:
+        st.markdown("""
+        <div class="info-card">
+            <h4>📚 Informasi Data</h4>
+            <p>Dataset berisi informasi siswa,
+            kondisi keluarga, aktivitas belajar,
+            dan nilai akademik.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with kanan:
+        st.markdown(f"""
+        <div class="info-card">
+            <h4>📋 Jumlah Atribut</h4>
+            <h2>{len(data.columns)}</h2>
+            <p>Atribut yang tersedia dalam dataset.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("### Pemeriksaan Missing Values")
+
+    missing = data.isnull().sum().reset_index()
+    missing.columns = ["Atribut", "Jumlah Missing Values"]
 
     st.dataframe(
         missing,
         use_container_width=True
     )
 
-    total_missing = int(df.isnull().sum().sum())
 
-    if total_missing == 0:
-        st.success("Dataset tidak memiliki missing values.")
-    else:
-        st.warning(
-            f"Ditemukan {total_missing} missing values."
-        )
-
-
-# =====================================
+# ==================================
 # VISUALISASI
-# =====================================
+# ==================================
 elif menu == "Visualisasi":
 
-    st.header("Visualisasi Performa Siswa")
+    st.subheader("Visualisasi Performa Siswa")
 
-    st.write(
-        "Visualisasi distribusi dan perbandingan "
-        "nilai akademik siswa."
-    )
+    kiri, kanan = st.columns(2)
 
-    col1, col2 = st.columns(2)
-
-    # Grafik distribusi G3
-    with col1:
-
-        st.subheader("Distribusi Nilai Akhir (G3)")
+    with kiri:
+        st.markdown("### Distribusi Nilai Akhir")
 
         fig, ax = plt.subplots(figsize=(7, 4))
 
         ax.hist(
-            df["G3"].dropna(),
+            data["G3"],
             bins=10,
             edgecolor="white"
         )
 
-        ax.set_xlabel("Nilai Akhir")
+        ax.set_xlabel("Nilai Akhir G3")
         ax.set_ylabel("Jumlah Siswa")
-        ax.set_title("Distribusi Nilai G3")
         ax.grid(axis="y", alpha=0.2)
 
         st.pyplot(fig)
         plt.close(fig)
 
-    # Grafik perbandingan G1, G2, G3
-    with col2:
+    with kanan:
+        st.markdown("### Perbandingan Nilai")
 
-        st.subheader("Rata-rata Nilai Akademik")
-
-        nilai = df[["G1", "G2", "G3"]].mean()
+        nilai = data[["G1", "G2", "G3"]].mean()
 
         fig, ax = plt.subplots(figsize=(7, 4))
 
@@ -344,31 +407,31 @@ elif menu == "Visualisasi":
             edgecolor="white"
         )
 
-        ax.set_xlabel("Periode Nilai")
-        ax.set_ylabel("Rata-rata Nilai")
-        ax.set_title("Perbandingan Nilai Akademik")
         ax.set_ylim(0, 20)
+        ax.set_ylabel("Rata-rata Nilai")
         ax.grid(axis="y", alpha=0.2)
 
         st.pyplot(fig)
         plt.close(fig)
 
-    st.subheader("Rincian Rata-rata Nilai")
+    st.markdown("### Distribusi Nilai Siswa")
 
-    st.dataframe(
-        df[["G1", "G2", "G3"]].mean().to_frame(
-            "Rata-rata Nilai"
-        ),
-        use_container_width=True
+    kategori = pd.cut(
+        data["G3"],
+        bins=[-1, 9, 14, 20],
+        labels=["Rendah (0-9)", "Sedang (10-14)", "Tinggi (15-20)"]
     )
 
+    distribusi = kategori.value_counts().sort_index()
 
-# =====================================
+    st.bar_chart(distribusi)
+
+
+# ==================================
 # FOOTER
-# =====================================
+# ==================================
 st.markdown("---")
-
 st.caption(
-    "© 2026 Student Performance Dashboard "
-    "| Developed with Python & Streamlit"
+    "© 2026 Sistem Informasi Akademik | "
+    "Developed with Python, Pandas & Streamlit"
 )
