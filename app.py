@@ -160,9 +160,9 @@ st.sidebar.markdown("### 👥 IDENTITAS KELOMPOK")
 st.sidebar.markdown("**KELOMPOK 10**")
 
 st.sidebar.markdown("""
-1. Azizi Arya Amri
-2. Dimas Jati Permana
-3. Muhamad Hadi Gunawan
+1. Azizi Arya Amri (241011401961)
+2. Dimas Jati Permana (241011400653)
+3. Muhamad Hadi Gunawan (241011402341)
 """)
 
 st.sidebar.markdown("---")
