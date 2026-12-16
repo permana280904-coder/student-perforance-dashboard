@@ -151,6 +151,45 @@ else:
 
 
 # ==================================
+# IDENTITAS KELOMPOK
+# ==================================
+st.sidebar.markdown("---")
+
+st.sidebar.markdown("""
+<div style="
+    background-color: #1E4268;
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 4px solid #60A5FA;
+">
+    <h4 style="color: white; margin-bottom: 8px;">
+        👥 IDENTITAS KELOMPOK
+    </h4>
+
+    <p style="color: #93C5FD; font-weight: bold;">
+        KELOMPOK 10
+    </p>
+
+    <p style="color: white; font-size: 13px; line-height: 1.8;">
+        1. Azizi Arya Amri<br>
+        2. Dimas Jati Permana<br>
+        3. Muhamad Hadi Gunawan
+    </p>
+
+    <hr style="border-color: #64748B;">
+
+    <p style="color: #93C5FD; font-size: 12px; font-weight: bold;">
+        DOSEN PENGAMPU
+    </p>
+
+    <p style="color: white; font-size: 13px;">
+        Farizi Ilham, S.Kom., M.Kom.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ==================================
 # HEADER
 # ==================================
 st.markdown("""
